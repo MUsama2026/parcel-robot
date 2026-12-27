@@ -1,8 +1,14 @@
 # Parcel Robot
 
-**[Play the game here](https://musama2026.github.io/parcel-robot/)**
+<h1 align="center">
+  <a href="https://musama2026.github.io/parcel-robot/">🎮 Play the game here</a>
+</h1>
 
-![The robot sorts parcels while the code runs](screenshot.png)
+<p align="center">
+  <a href="https://musama2026.github.io/parcel-robot/">
+    <img src="screenshot.png" alt="The robot sorts parcels while the code runs" width="800">
+  </a>
+</p>
 
 A browser game that teaches Python to beginners. You complete the robot's code, predict what will happen, and then watch and hear it run line by line.
 
