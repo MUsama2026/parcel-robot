@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcel Robot</title>
+<meta name="claude:search" content="A cartoon browser game that teaches Python for beginners. The player fills gaps in short programs, predicts the result, then watches a robot run the code line by line with sound, a conveyor belt, vans and a picture of its memory. Five worlds with 26 levels, five boss fights, practice sessions from a pool of 200 questions and a timed final exam cover basics, loops, collections, functions, errors, files and modules. A report shows weak areas, and the player can pick the page colours. Also a coding puzzle, Python practice test and code visualizer.">
+<meta name="description" content="Learn Python by programming a parcel robot. A free browser game with 26 levels, 200 practice questions, boss fights and a final exam. No login.">
+<meta property="og:title" content="Parcel Robot: learn Python by playing">
+<meta property="og:description" content="Fill the gaps in the code, predict the result and watch the robot deliver. Free, no login, 200 practice questions.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://MUsama2026.github.io/parcel-robot/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Parcel Robot</h1>
+  <div class="top"><p id="total" aria-live="polite"></p><label>Colours <select id="theme"></select></label><button id="sound"></button></div>
+</header>
+<nav id="worlds" aria-label="Worlds"></nav>
+<nav id="map" aria-label="Levels"></nav>
+
+<main>
+  <section class="depot" id="depot" aria-label="Depot">
+    <div class="mission"><h2 id="name"></h2><p id="mission"></p></div>
+    <svg id="scene" viewBox="0 0 640 300" role="img" aria-label="A robot stands between a conveyor belt and a van"></svg>
+    <div class="belt" id="beltList"></div>
+    <div class="memory" id="memory"></div>
+  </section>
+
+  <section class="result" id="result" tabindex="-1" hidden aria-live="polite"></section>
+
+  <section class="work" id="work">
+    <div class="code">
+      <div class="bar"><h3>Robot code</h3><div id="modes" role="group" aria-label="How to write the code"></div></div>
+      <p id="note"></p>
+      <div id="lines" class="lines"></div>
+      <label class="sr" for="editor">Python code</label>
+      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" hidden></textarea>
+      <div id="chips" class="chips"></div>
+    </div>
+    <div class="side">
+      <fieldset id="predict"><legend id="ask"></legend><div id="numbers"></div>
+        <textarea id="expect" rows="2" aria-labelledby="ask" placeholder="Type what will be on the screen or in the van" hidden></textarea></fieldset>
+      <div class="go">
+        <button id="run" class="main">Run</button>
+        <button id="step">Step</button>
+        <button id="reset">Reset</button>
+        <label>Speed <select id="speed"><option value="1.8">Slow</option><option value="1" selected>Normal</option><option value="0.4">Fast</option></select></label>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="printed"><h3>Printed messages</h3><pre id="out"></pre></div>
+      <div class="help"><button id="hint" class="quiet">Show a hint</button><ol id="hints"></ol></div>
+    </div>
+  </section>
+
+  <section class="quiz" id="quiz" hidden></section>
+</main>
+<footer>
+  <p>A practice activity for learning Python. Not connected to the Python Institute. <a href="privacy.html">Privacy and legal notice</a></p>
+  <div><button id="unlock" class="quiet"></button><button id="wipe" class="quiet">Delete my progress</button></div>
+</footer>
+<script src="python.js"></script>
+<script src="levels.js"></script>
+<script src="questions.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

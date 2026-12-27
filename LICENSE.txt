@@ -1,0 +1,24 @@
+Parcel Robot - terms of use
+
+Copyright (c) 2026 Muhammad Usama. All rights reserved.
+
+You may:
+- play the game for free, alone, in a class or in a course
+- share the link to the game
+- read the code to learn from it
+
+Without my written permission, you may not:
+- sell the game or use it in a paid product
+- publish a changed version of the game
+- publish a copy of the game on another website
+
+These terms do not limit rights that you have by law or under the GitHub
+Terms of Service, for example to view and fork this repository on GitHub.
+
+The game is provided as it is, without any promise that it is free of mistakes.
+
+The fonts in the "fonts" folder are not part of these terms. They have their
+own licence, the SIL Open Font License. See fonts/FONT-LICENSES.txt.
+
+Would you like to do something that is not allowed here? Please ask me:
+muhammadusamawakil@gmail.com
