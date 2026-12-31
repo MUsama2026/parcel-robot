@@ -59,20 +59,6 @@ nav svg{width:58px;height:18px}
 .belt .now{background:var(--teal);color:#fff}
 .belt .off{opacity:.55;text-decoration:line-through}
 
-/* moving parts of the scene */
-.parcel{transition:transform .45s cubic-bezier(.4,0,.3,1)}
-.quick .parcel{transition-duration:.2s}
-.arm{transition:transform .25s;transform-origin:var(--ox) 158px}
-.lift .arm.l{transform:rotate(125deg)}.lift .arm.r{transform:rotate(-125deg)}
-.throw .arm.l{transform:rotate(30deg)}.throw .arm.r{transform:rotate(-85deg)}
-.happy .bot{animation:hop .5s ease-in-out 4}
-.sad .bot{animation:shake .12s linear 6}
-.low{transform:translateY(9px)}
-.van{transition:transform .3s}
-.mouth{display:none}.idle .m-idle,.happy .m-happy,.sad .m-sad{display:block}
-.smoke{opacity:0}.hot .smoke{opacity:.85}
-.hit .jam{animation:shake .12s linear 6}
-@keyframes hop{50%{transform:translateY(-16px)}}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
 .result{margin-top:14px;padding:18px 20px;border-radius:18px;border:3px solid var(--ink);background:var(--paper);display:grid;gap:10px;outline:0}
@@ -119,9 +105,6 @@ legend{font-weight:800;margin-bottom:6px;padding:0}
 .go label{font-weight:700;font-size:15px}
 #status{font-weight:700;min-height:1.5em}
 .printed{border-top:2px solid var(--on);padding-top:8px}
-.tread{stroke-dasharray:14 12}
-.running .tread{animation:tread .5s linear infinite}
-@keyframes tread{to{stroke-dashoffset:-26}}
 
 /* what the robot remembers: name tags on boxes */
 .memory{border-top:2px solid var(--soft);padding:10px 20px 14px;min-height:98px;display:flex;flex-wrap:wrap;gap:12px 26px;align-items:flex-start}
@@ -186,3 +169,64 @@ footer .quiet{font-size:13px}
 
 footer a{color:inherit;font-weight:700}
 .text{margin-block:18px}.text ul{margin:0;padding-left:20px}.text a{color:var(--teal);font-weight:700}
+
+/* ---------- 3D version: the scene and the code stand side by side ---------- */
+#load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--page);color:var(--on);font:400 clamp(24px,5vw,40px) "Lilita One",sans-serif}
+header,nav,main,footer{width:min(1560px,100% - 32px)}
+h1{font-size:34px}h1 small{font:800 15px Nunito,sans-serif;margin-left:10px;padding:5px 12px;border-radius:10px;background:var(--ink);color:var(--paper);vertical-align:middle;display:inline-block}
+header{padding-top:12px}#worlds{padding-block:10px 0}#worlds button{min-height:46px;padding:5px 6px;gap:0}#map{padding-block:8px 12px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#map button{padding-block:6px}
+#stage{border-block:3px solid var(--ink);background:#ffcf9e}#scene{height:clamp(300px,100vh - 400px,min(40vw,600px));max-height:none;border:0;background:none}
+main{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(420px,1fr);gap:16px;align-items:start}
+.depot{position:sticky;top:10px}.right{display:grid;gap:14px}.result,.quiz,.work{margin-top:0}
+.work{grid-template-columns:minmax(0,1fr);gap:12px}.quiz .cols{grid-template-columns:minmax(0,1fr)}
+.line{min-height:29px}.line.on{box-shadow:inset 5px 0 0 var(--sun);background:#13898f}
+.belt{min-height:46px;padding-block:8px}.mission{padding-block:10px 9px}.mission h2{font-size:23px}
+.printed{display:flex;gap:14px;align-items:baseline}.printed pre{flex:1}
+@media(max-width:999px){main{grid-template-columns:minmax(0,1fr)}.depot{position:static;overflow:visible;display:contents}
+  .mission{background:var(--paper);border:3px solid var(--ink);border-radius:18px;color:var(--ink)}
+  #stage{position:sticky;top:0;z-index:5;border:3px solid var(--ink);border-radius:16px;overflow:hidden}#scene{height:min(38vh,62vw)}
+  .belt,.memory{background:var(--paper);border:3px solid var(--ink);border-radius:14px;color:var(--ink)}main{gap:10px}}
+@media(max-width:640px){h1{font-size:25px;white-space:nowrap}.top{gap:8px}.top label{font-size:0}.top select,.top button{font-size:14px;min-height:40px;padding:6px 9px}#total{font-size:14px;width:100%;text-align:right}h1 small{display:block;width:max-content;margin:4px 0 0}#map,#worlds{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:118px;overflow-x:auto;padding-bottom:10px}#worlds{padding-bottom:4px}header{align-items:flex-start}header,nav,main,footer{width:calc(100% - 20px)}.lines{font-size:14px}.gap{font-size:14px}}
+
+/* phone, while the robot works: only the scene, the code and the buttons */
+@media(max-width:999px){.result,.quiz,.work{scroll-margin-top:calc(min(38vh,62vw) + 16px)}}
+@media(max-width:640px){.busy #predict,.busy .code .bar{display:none}.busy .line{min-height:26px}.busy .gap{padding-block:2px;min-height:0}.busy .code{padding-block:10px}}
+
+/* exam questions: one wide column */
+.wide main{grid-template-columns:minmax(0,980px);justify-content:center}
+#stage.flat{padding:22px;color:#2c1a35;font-weight:700;height:auto}
+.memory{min-height:92px;padding-block:8px 10px}
+@media(max-width:640px){.busy .belt{display:none}.busy .memory{padding:6px 10px 8px;min-height:0}.busy .memory h3{margin-bottom:3px;font-size:13px}.busy .box{font-size:14px}}
+nav[hidden]+main{margin-top:12px}
+
+/* ---------- home page and topic pages ---------- */
+.path{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#homeButton{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border-color:var(--on)}
+#homeButton:hover,#topic:hover{background:var(--sun);color:var(--ink)}
+[data-page]:not([data-page=home]) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-page=home] .mission,[data-page=topic] .mission{display:none}
+[data-page=home] #stage,[data-page=topic] #stage{border:0}
+[data-page=home] #scene,[data-page=topic] #scene{height:clamp(240px,100vh - 500px,min(40vw,480px))}
+[data-page=home] main,[data-page=topic] main{align-items:stretch}
+[data-page=home] .depot,[data-page=topic] .depot{position:static}
+.welcome{align-content:center;padding:22px 26px;height:100%}.welcome h2{font-size:clamp(28px,3vw,40px)}.welcome p{font-size:18px}
+#cards{width:min(1560px,100% - 32px);margin:16px auto 0}
+#cards h2{font-size:24px;margin-bottom:10px}
+#cards>div{display:grid;gap:12px;margin-bottom:12px}
+#cards .five{grid-template-columns:repeat(5,minmax(0,1fr))}#cards .three{grid-template-columns:repeat(3,minmax(0,1fr))}#cards .levels{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{display:grid;gap:4px;align-content:start;justify-items:start;text-align:left;padding:14px 16px;border-radius:18px;border-width:3px;transition:transform .16s,background .16s;font-weight:500}
+.card:hover:not(:disabled){transform:translateY(-3px)}
+.card b{font-size:18px;font-weight:800}.card>span{font-size:15px;line-height:1.35}
+.card code{font:700 17px/1 "JetBrains Mono",monospace;padding:7px 10px;border-radius:9px;margin-bottom:5px;background:#f4775a;color:#2c1a35}
+.c1 code{background:#ffc933}.c2 code{background:#5cc7c6}.c3 code{background:#b9a0e4}.c4 code{background:#7fcf9f}
+.card .meter{display:flex;width:100%;align-items:center;gap:10px;font-weight:800;font-size:14px;align-self:end;margin-top:5px}
+.card .meter span{flex:1;height:12px;border:2px solid var(--ink);border-radius:7px;background:#fff;overflow:hidden}.card .meter i{display:block;height:100%;background:var(--teal)}
+#cards .five .card{grid-template-rows:auto auto 1fr auto}
+.card svg{width:66px;height:20px;margin-top:4px;--star:#f4a51c}
+.card.boss{background:var(--ink);color:var(--paper)}.card.boss:hover:not(:disabled){background:var(--sun);color:var(--ink)}
+.pickers button{font-size:15px;padding:7px 12px}.pickers [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+@media(max-width:999px){#cards .five,#cards .levels{grid-template-columns:repeat(2,minmax(0,1fr))}[data-page=home] #stage,[data-page=topic] #stage{position:static;border:3px solid var(--ink)}[data-page=home] #scene,[data-page=topic] #scene{height:min(34vh,58vw)}}
+@media(max-width:640px){#cards{width:calc(100% - 20px)}#cards .five,#cards .three{grid-template-columns:minmax(0,1fr)}#cards>div{gap:8px;margin-bottom:8px}#cards .levels{gap:8px}
+  .card{padding:10px 12px;border-width:2px}#cards .five .card{grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px}.card code{grid-row:1/4;align-self:center;margin:0;width:62px;text-align:center;padding:12px 2px;font-size:16px}
+  .card b{font-size:17px}.welcome{padding:16px}.welcome p{font-size:16px}.path button{font-size:14px;min-height:40px;padding:6px 10px}
+  [data-page]:not([data-page=home]) header{flex-wrap:wrap;gap:8px}[data-page]:not([data-page=home]) #total{width:auto}}

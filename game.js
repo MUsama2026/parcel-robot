@@ -33,105 +33,15 @@ const earn = (id, n) => {
 /* ---------- Colours ---------- */
 const THEMES = { coral: 'Coral', sky: 'Sky blue', mint: 'Mint', lilac: 'Lilac', sunny: 'Sunny', night: 'Night' };
 $('theme').innerHTML = Object.entries(THEMES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
-const paintPage = () => { if (!Object.hasOwn(THEMES, save.theme)) save.theme = 'coral'; document.body.dataset.theme = save.theme; $('theme').value = save.theme; };
+const paintPage = () => { if (!Object.hasOwn(THEMES, save.theme)) save.theme = 'coral'; document.body.dataset.theme = save.theme; $('theme').value = save.theme; Depot.paint(getComputedStyle(document.body)); };
 $('theme').onchange = e => { save.theme = e.target.value; store(); paintPage(); Sound.play('tap'); };
 
 /* ---------- Drawing ---------- */
 const star = (x, on) => `<path transform="translate(${x} 0)" d="M9 1l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L9 13.6l-5.1 2.8L5 10.8.8 6.9l5.7-.7z" fill="${on ? 'var(--star)' : 'none'}" stroke="currentColor" stroke-width="1.4"/>`;
 const starRow = n => `<svg viewBox="0 0 58 18" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => star(i * 20, i < n)).join('')}</svg>`;
 
-const ICONS = {
-  book: '<path d="M-13-30h11q2 0 2 2 0-2 2-2h11v19H2q-2 0-2 2 0-2-2-2h-11z" fill="#fff" stroke="#2c1a35" stroke-width="2"/><path d="M0-28v18" stroke="#2c1a35" stroke-width="2"/>',
-  lamp: '<path d="M-7-32H7l6 12h-26z" fill="#ffd23f" stroke="#2c1a35" stroke-width="2"/><path d="M0-20v10M-7-9H7" stroke="#2c1a35" stroke-width="3"/>',
-  shoes: '<path d="M-14-28h9q1 7 9 8 10 1 10 9h-28z" fill="#f4775a" stroke="#2c1a35" stroke-width="2"/>',
-  toy: '<circle cy="-20" r="11" fill="#0f7f86" stroke="#2c1a35" stroke-width="2"/><path d="M-10-24q10 7 20 0" fill="none" stroke="#fff" stroke-width="3"/>',
-  gold: '<path d="M0-34l4 9 10 1-7 6 2 10-9-5-9 5 2-10-7-6 10-1z" fill="#fff6ea" stroke="#2c1a35" stroke-width="2"/>',
-  broken: '<path d="M-22-34l14 9-7 7 13 6-5 11" fill="none" stroke="#2c1a35" stroke-width="3"/><path d="M12-32v12M12-15v3" stroke="#b3202c" stroke-width="5"/>'
-};
-function parcelArt(v) {
-  const gold = v === 'gold', icon = typeof v === 'string' && Object.hasOwn(ICONS, v) ? ICONS[v] : null;
-  const text = esc(show(v)).slice(0, 12);
-  return `<rect x="-24" y="-44" width="48" height="44" rx="4" fill="${gold ? '#ffd23f' : '#c98c52'}"/>
-    <path d="M12-44h8q4 0 4 4v36q0 4-4 4h-8z" fill="${gold ? '#e5ac12' : '#a96d38'}"/>
-    <path d="M-20-44h40" stroke="#ffe3bd" stroke-width="3"/>
-    <rect x="-24" y="-44" width="48" height="44" rx="4" fill="none" stroke="#2c1a35" stroke-width="3"/>
-    ${icon || `<text y="-13" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="${text.length > 2 ? 13 : 26}" fill="#2c1a35">${text}</text>`}`;
-}
-function vanArt(id, x, w, label) {
-  const wheel = X => `<rect x="${X}" y="252" width="22" height="26" rx="5" fill="#2c1a35"/>`;
-  return `<g class="van" id="van-${id}">${wheel(x + 8)}${wheel(x + w - 30)}
-    <path d="M${x} 262V112q0-16 16-16h${w - 32}q16 0 16 16v150z" fill="#17a3a8" stroke="#2c1a35" stroke-width="3"/>
-    <path d="M${x + w - 12} 100q8 3 8 12v146h-10z" fill="#0f7f86"/>
-    <rect x="${x + 10}" y="128" width="${w - 24}" height="122" rx="4" fill="#3b2547" stroke="#2c1a35" stroke-width="3"/>
-    <path d="M${x + 12} 236h${w - 28}v12h-${w - 28}z" fill="#5b4168"/>
-    <text x="${x + w / 2}" y="119" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="20" fill="#fff">${esc(label)}</text>
-    <circle cx="${x + 9}" cy="244" r="4" fill="#ff5b4a"/><circle cx="${x + w - 7}" cy="244" r="4" fill="#ff5b4a"/></g>`;
-}
-const room = (screen = false) => `
-  <path d="M-600 0h1840v226H-600z" fill="var(--wall)"/><path d="M-600 0h1840v26H-600z" fill="var(--beam)"/>
-  ${(screen ? [316] : [36, 176, 316]).map(x => `<rect x="${x}" y="44" width="104" height="74" rx="8" fill="#a9e4e8"/><path d="M${x} 98q26-22 52-8t52-6v26q0 8-8 8H${x + 8}q-8 0-8-8z" fill="#5fbfb0"/><circle cx="${x + 78}" cy="62" r="9" fill="#fff2b8"/><rect x="${x}" y="44" width="104" height="74" rx="8" fill="none" stroke="#a65d3f" stroke-width="5"/><path d="M${x + 52} 44v74" stroke="#a65d3f" stroke-width="4"/>`).join('')}
-  <path d="M-600 226h1840v74H-600z" fill="#b8604a"/><path d="M-600 226h1840v7H-600z" fill="#8f4538"/>
-  ${screen ? '<path d="M150 26v14" stroke="#2c1a35" stroke-width="8"/><rect x="14" y="36" width="278" height="108" rx="12" fill="#5b4168" stroke="#2c1a35" stroke-width="3"/><rect x="24" y="46" width="258" height="88" rx="6" fill="#221329"/><g id="screen"></g>' : ''}`;
-/* the wall screen shows the last four printed lines */
-function drawScreen(text) {
-  const s = $('screen'); if (!s) return;
-  const rows = text.replace(/\n$/, '').split('\n').slice(-4);
-  s.innerHTML = rows.map((l, i) => `<text x="34" y="${66 + i * 20}" xml:space="preserve" font-family="JetBrains Mono,monospace" font-size="16" font-weight="700" fill="#8ff3ee">${esc(l.length > 24 ? l.slice(0, 23) + '…' : l)}</text>`).join('');
-}
-const belt = `
-  <path d="M34 214v56M150 214v56M262 214v56" stroke="#2c1a35" stroke-width="9"/>
-  <rect x="-620" y="196" width="918" height="24" rx="12" fill="#5b4168" stroke="#2c1a35" stroke-width="3"/>
-  <path class="tread" d="M-620 201h908" stroke="#d9c3e4" stroke-width="4"/>
-  ${[-300, -256, -212, -168, -124, -80, -36, 8, 52, 96, 140, 184, 228, 272].map(x => `<circle cx="${x}" cy="208" r="6" fill="#d9c3e4"/>`).join('')}`;
-/* some levels only calculate and print. There the robot works at a desk */
-const desk = `
-  <path d="M22 214v72M296 214v72" stroke="#2c1a35" stroke-width="10"/>
-  <rect x="0" y="198" width="318" height="20" rx="8" fill="#a96d38" stroke="#2c1a35" stroke-width="3"/><path d="M10 203h298" stroke="#d59a5f" stroke-width="4"/>
-  <path d="M112 198l10-20h104l10 20z" fill="#5b4168" stroke="#2c1a35" stroke-width="3"/>
-  <path d="M128 184h92M124 191h100" stroke="#d9c3e4" stroke-width="4" stroke-dasharray="7 4"/>
-  <path d="M34 198v-20h30v20z" fill="#f4775a" stroke="#2c1a35" stroke-width="3"/><path d="M64 182q12 1 0 12" fill="none" stroke="#2c1a35" stroke-width="3"/>
-  <path d="M254 198v-10h44v10z" fill="#0f7f86" stroke="#2c1a35" stroke-width="3"/><path d="M250 188q0-14 26-14t26 14l-10 2-4-6h-24l-4 6z" fill="#0f7f86" stroke="#2c1a35" stroke-width="3"/>`;
-const shelfArt = `
-  <rect x="468" y="96" width="150" height="180" rx="8" fill="#a96d38" stroke="#2c1a35" stroke-width="4"/>
-  ${[106, 162, 218].map((y, r) => `<rect x="478" y="${y}" width="130" height="48" fill="#6b4022"/>${[0, 1, 2, 3, 4].map(i => (i + r) % 5 === 3 ? '' : `<rect x="${482 + i * 25}" y="${y + 7}" width="21" height="41" rx="2" fill="${['#ffd23f', '#17a3a8', '#f4775a', '#fff6ea', '#8a2f5b'][(i + r * 2) % 5]}" stroke="#2c1a35" stroke-width="2"/><path d="M${487 + i * 25} ${y + 18}h11" stroke="#2c1a35" stroke-width="3"/>`).join('')}`).join('')}`;
-const box = `<path d="M176 256h104l-8 38h-88z" fill="#8a5a34" stroke="#2c1a35" stroke-width="3"/><text x="228" y="282" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="15" fill="#fff">Not taken</text>`;
-function robotArt(stars) {
-  const gold = stars >= UPGRADES[2][0], skin = gold ? '#ffd23f' : '#fff6ea', dark = gold ? '#e5ac12' : '#dcc7d6';
-  const boots = stars >= UPGRADES[3][0] ? '<path d="M340 282l10 18 10-18zM384 282l10 18 10-18z" fill="#ffd23f" stroke="#f4775a" stroke-width="3"/>' : '';
-  const hat = stars >= UPGRADES[4][0] ? '<path d="M346 72l-6-30 18 14 14-20 14 20 18-14-6 30z" fill="#ffd23f" stroke="#2c1a35" stroke-width="3"/><circle cx="372" cy="60" r="5" fill="#f4775a"/>'
-    : stars >= UPGRADES[1][0]
-    ? '<path d="M372 60v-14" stroke="#2c1a35" stroke-width="4"/><ellipse cx="354" cy="44" rx="18" ry="5" fill="#0f7f86" stroke="#2c1a35" stroke-width="2"/><ellipse cx="390" cy="44" rx="18" ry="5" fill="#f4775a" stroke="#2c1a35" stroke-width="2"/>'
-    : stars >= UPGRADES[0][0] ? '<path d="M342 72q0-22 30-22t30 22z" fill="#0f7f86" stroke="#2c1a35" stroke-width="3"/><path d="M394 72h22" stroke="#2c1a35" stroke-width="6" stroke-linecap="round"/>'
-    : '<path d="M372 66v-14" stroke="#2c1a35" stroke-width="4"/><circle cx="372" cy="48" r="7" fill="#f4775a" stroke="#2c1a35" stroke-width="3"/>';
-  return `<ellipse cx="372" cy="286" rx="52" ry="8" fill="#8f4538"/>
-  <g class="bot">
-    <g class="smoke" fill="#fff"><circle cx="336" cy="46" r="13"/><circle cx="352" cy="28" r="17"/><circle cx="398" cy="34" r="15"/></g>
-    ${boots}<path d="M352 236v38M392 236v38" stroke="#2c1a35" stroke-width="12"/><path d="M336 280q0-14 14-14h14v14zM380 280v-14h14q14 0 14 14z" fill="#0f7f86" stroke="#2c1a35" stroke-width="3"/>
-    <g class="arm l" style="--ox:332px"><path d="M332 158v48" stroke="#2c1a35" stroke-width="15" stroke-linecap="round"/><path d="M332 158v48" stroke="${dark}" stroke-width="9" stroke-linecap="round"/><circle cx="332" cy="210" r="10" fill="#f4775a" stroke="#2c1a35" stroke-width="3"/></g>
-    <g class="arm r" style="--ox:412px"><path d="M412 158v48" stroke="#2c1a35" stroke-width="15" stroke-linecap="round"/><path d="M412 158v48" stroke="${dark}" stroke-width="9" stroke-linecap="round"/><circle cx="412" cy="210" r="10" fill="#f4775a" stroke="#2c1a35" stroke-width="3"/></g>
-    <rect x="332" y="144" width="80" height="96" rx="18" fill="${skin}"/><path d="M392 144h2q18 0 18 18v60q0 18-18 18h-10q8-40 8-96z" fill="${dark}"/><rect x="332" y="144" width="80" height="96" rx="18" fill="none" stroke="#2c1a35" stroke-width="3"/>
-    <rect x="348" y="166" width="40" height="28" rx="6" fill="#0f7f86" stroke="#2c1a35" stroke-width="3"/><path d="M356 174l7 6-7 6M367 187h12" fill="none" stroke="#fff" stroke-width="3"/>
-    <rect x="322" y="70" width="100" height="70" rx="22" fill="${skin}"/><path d="M398 70h2q22 0 22 22v26q0 22-22 22h-10q10-34 8-70z" fill="${dark}"/><rect x="322" y="70" width="100" height="70" rx="22" fill="none" stroke="#2c1a35" stroke-width="3"/>
-    <rect x="334" y="82" width="76" height="46" rx="14" fill="#2c1a35"/>
-    <circle cx="355" cy="100" r="7" fill="#8ff3ee"/><circle cx="389" cy="100" r="7" fill="#8ff3ee"/>
-    <g fill="none" stroke="#8ff3ee" stroke-width="3" stroke-linecap="round"><path class="mouth m-idle" d="M364 117h16"/><path class="mouth m-happy" d="M360 113q12 11 24 0"/><path class="mouth m-sad" d="M362 120q10-9 20 0"/></g>
-    ${hat}
-  </g>`;
-}
-const jamArt = (who, health) => `<g class="jam">
-  <path d="M452 276l16-34M604 276l-16-34" stroke="#2c1a35" stroke-width="14"/>
-  <path d="M446 246V126q0-40 40-40h84q40 0 40 40v120z" fill="${who.color}" stroke="#2c1a35" stroke-width="4"/><path d="M586 92q22 8 22 34v118h-30q14-70 8-152z" fill="${who.dark}"/>
-  ${{ boss1: '<path d="M528 86V62" stroke="#2c1a35" stroke-width="5"/><path d="M500 62h22M534 62h22" stroke="#ffd23f" stroke-width="8"/><circle cx="528" cy="60" r="8" fill="#f4775a" stroke="#2c1a35" stroke-width="3"/>',
-      boss2: '<path d="M476 88l-14-34 30 24M580 88l14-34-30 24" fill="#ffd23f" stroke="#2c1a35" stroke-width="3"/>',
-      boss3: '<path d="M484 86q-30-34 4-40t30 24q6-34 28-24t4 40M556 86q34-22 22-40" fill="none" stroke="#2c1a35" stroke-width="9"/><path d="M484 86q-30-34 4-40t30 24q6-34 28-24t4 40M556 86q34-22 22-40" fill="none" stroke="#7fd08f" stroke-width="4"/>',
-      boss4: '<path d="M500 88l-8-22 16 6 6-26 14 22 14-22 4 26 18-6-8 22z" fill="#ffd23f" stroke="#2c1a35" stroke-width="3"/>',
-      boss5: '<path d="M480 86l8-18 12 18 8-18 12 18 8-18 12 18 8-18 12 18 8-18 12 18" fill="#d9d9e6" stroke="#2c1a35" stroke-width="3"/>' }[who.id]}
-  <path d="M474 124l36 12-32 14zM582 124l-36 12 32 14z" fill="#ffd23f" stroke="#2c1a35" stroke-width="3"/>
-  <path d="M470 162h116v34H470z" fill="#2c1a35"/><path d="M472 164l12 13 12-13 12 13 12-13 12 13 12-13 12 13 12-13 12 13 4-6M472 194l12-11 12 11 12-11 12 11 12-11 12 11 12-11 12 11 12-11" fill="none" stroke="#fff6ea" stroke-width="4"/>
-  ${Array.from({ length: who.total }, (_, i) => `<circle cx="${470 + (i % 6) * 23}" cy="${212 + Math.floor(i / 6) * 20}" r="7" fill="${i < health ? '#ffd23f' : '#3b2547'}" stroke="#2c1a35" stroke-width="3"/>`).join('')}</g>`;
-
 const scene = $('scene');
-const mood = (...names) => { scene.setAttribute('class', names.join(' ')); };
+const mood = (...names) => Depot.mood(...names);
 
 /* ---------- The question pool ---------- */
 /* each question gets a short name made from its text, so saved answers stay right when questions are added */
@@ -143,7 +53,7 @@ const Q = Object.fromEntries(QUESTIONS.map(x => [x.id, x])), SKILL = Object.from
 /* ---------- Level state ---------- */
 let world = WORLDS[0], level, mode, filled, pick, guess, runs, hintsShown, script = null, at = 0, playing = false, token = 0;
 let view = null;   // what the scene shows right now: belt, parcels in vans, messages
-let boss = null, page = 'world', clock = 0, stopSoon = false;
+let boss = null, page = 'home', clock = 0, stopSoon = false;
 let past = [];     // what happened on the belts that are already finished
 const vansOf = () => level.vans || { van: 'Van' };
 const beltsOf = () => level.belts || [[]];
@@ -152,34 +62,41 @@ const office = () => !level.belts && !Object.keys(vansOf()).some(k => level.goal
 
 const unlocked = (w, i) => i === 0 || save.open || starsOf(idsOf(w)[i - 1]) > 0;
 function drawMap() {
-  $('worlds').innerHTML = WORLDS.map((w, i) => `<button data-w="${i}" ${w === world && page === 'world' ? 'aria-current="true"' : ''}>${esc(w.name)}<small>${sum(idsOf(w))} of ${idsOf(w).length * 3}</small></button>`).join('')
-    + [['practice', 'Practice session', `${QUESTIONS.length} questions`], ['exam', 'Final exam', `${starsOf('exam')} of 3`], ['report', 'My report', `${save.sessions.length} session${save.sessions.length === 1 ? '' : 's'}`]]
-      .map(([id, name, small]) => `<button data-w="${id}" ${page === id ? 'aria-current="true"' : ''}>${name}<small>${small}</small></button>`).join('');
   const here = boss ? world.boss.id : level?.id;
+  document.body.dataset.page = page; $('cards').hidden = page !== 'home' && page !== 'topic';
+  $('homeButton').hidden = page === 'home'; $('topic').hidden = page !== 'world'; $('topic').textContent = '‹ ' + world.name;
   $('map').hidden = page !== 'world';
   $('map').innerHTML = idsOf(world).map((id, i) => `<button data-i="${i}" ${unlocked(world, i) ? '' : 'disabled title="Finish the level before this one"'} ${id === here ? 'aria-current="step"' : ''}>${esc(world.levels[i]?.idea || world.boss.name + ' (boss)')}${starRow(starsOf(id))}</button>`).join('');
+  for (const id of ['map']) { const on = $(id).querySelector('[aria-current]'); if (on) $(id).scrollLeft = on.offsetLeft - ($(id).clientWidth - on.offsetWidth) / 2 - $(id).offsetLeft; }   // phone: the bars can be swiped
   $('total').textContent = `${allStars()} of ${MAX} stars`;
   $('sound').textContent = Sound.on ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', Sound.on);
   $('unlock').textContent = save.open ? 'Lock the levels again' : 'Unlock all levels';
 }
 const firstOpen = w => { const i = idsOf(w).findIndex(id => !starsOf(id)); return i < 0 ? 0 : i; };
-$('worlds').onclick = e => {
+$('homeButton').onclick = () => { Sound.play('tap'); go(openHome); };
+$('topic').onclick = () => { Sound.play('tap'); go(() => openTopic(world)); };
+$('cards').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   Sound.play('tap');
-  const special = { exam: openExam, practice: openPractice, report: openReport }[b.dataset.w];
-  if (special) return special();
-  world = WORLDS[b.dataset.w]; open(firstOpen(world));
+  if (b.dataset.i) return go(() => open(Number(b.dataset.i)));
+  go({ exam: openExam, practice: () => openPractice(), report: openReport }[b.dataset.w] || (() => openTopic(WORLDS[b.dataset.w])));
 };
+/* the big boxes on the home page can be clicked too */
+scene.onpointermove = e => { if (page === 'home') scene.style.cursor = Depot.aim(e.clientX, e.clientY) >= 0 ? 'pointer' : ''; };
+scene.onpointerleave = () => { if (page === 'home') { Depot.aim(-1, -1); scene.style.cursor = ''; } };
+scene.onclick = e => { if (page !== 'home') return; const i = Depot.aim(e.clientX, e.clientY); if (i >= 0) { scene.style.cursor = ''; Sound.play('tap'); go(() => openTopic(WORLDS[i])); } };
 $('map').onclick = e => { const b = e.target.closest('button'); if (b) { Sound.play('tap'); open(Number(b.dataset.i)); } };
 $('sound').onclick = () => { Sound.on = save.sound = !Sound.on; store(); drawMap(); if (Sound.on) Sound.play('right'); };
-$('unlock').onclick = () => { save.open = !save.open; store(); drawMap(); };
+$('unlock').onclick = () => { save.open = !save.open; store(); if (page === 'topic') openTopic(world); else drawMap(); };
 
+/* the exam questions use the whole width, without the scene */
+const wide = on => document.body.classList.toggle('wide', on);
 function halt() {
   token++; playing = false; stopSoon = false; script = null; Sound.belt(false); $('depot').classList.remove('running'); clearInterval(clock); clock = 0;
 }
 function open(i) {
-  halt(); page = 'world'; boss = null;
-  $('result').hidden = true; $('depot').hidden = $('memory').hidden = false;
+  halt(); page = 'world'; boss = null; wide(false);
+  $('result').hidden = true; $('depot').hidden = $('memory').hidden = false; $('quiz').className = 'quiz';
   if (i >= world.levels.length) return openBoss();
   level = world.levels[i];
   filled = level.gaps.map(() => null); pick = 0; guess = null; runs = 0; hintsShown = 0;
@@ -277,32 +194,13 @@ $('hint').onclick = () => {
 };
 
 /* ---------- Depot ---------- */
-const vanBox = id => {
-  const ids = Object.keys(vansOf());
-  return ids.length === 1 ? { x: 468, w: 150 } : ids[0] === id ? { x: 432, w: 100 } : { x: 536, w: 100 };
-};
-/* The next belt waits on a shelf above the working belt */
-function shelf(b) {
-  const next = beltsOf()[b + 1];
-  if (beltsOf().length < 2) return '';
-  return `<rect x="-620" y="138" width="840" height="11" rx="5" fill="#5b4168" stroke="#2c1a35" stroke-width="3"/>
-    <rect x="22" y="104" width="72" height="26" rx="8" fill="#2c1a35"/><text x="58" y="122" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="16" fill="#fff">${next ? 'Belt ' + (b + 2) : 'Empty'}</text>
-    ${(next || []).map((v, i) => `<g transform="translate(${190 - i * 44} 137) scale(.8)">${parcelArt(v)}</g>`).join('')}`;
-}
 function setBelt(list, b = 0) {
   if (b === 0) past = []; else past[b - 1] = view.where;
   view = { office: office(), list, belt: b, where: list.map(() => 'belt'), now: -1, vans: Object.fromEntries(Object.keys(vansOf()).map(k => [k, []])), box: 0 };
-  scene.innerHTML = room(level.screen) + (view.office ? shelfArt : '') + (view.office ? [] : Object.keys(vansOf())).map(k => vanArt(k, vanBox(k).x, vanBox(k).w, vansOf()[k])).join('') + (view.office ? desk : shelf(b) + belt + (level.belts ? box : '')) + robotArt(allStars())
-    + list.map((v, i) => `<g class="parcel" id="p${i}">${parcelArt(v)}</g>`).join('');
-  mood('idle'); place(); drawList();
+  Depot.setup({ list: list.map(pair), office: view.office, vans: vansOf(), limit: level.limit, screen: level.screen || /\bprint\b/.test(code()), battery: level.id === 'while', belts: beltsOf().length, next: beltsOf()[b + 1]?.map(pair), bin: Boolean(level.belts) && !view.office, stars: allStars() });
+  mood('idle'); drawList();
 }
-const move = (i, x, y, s = 1) => { const p = $('p' + i); if (p) p.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
-function place() {
-  view.list.forEach((_, i) => {
-    if (view.where[i] !== 'belt') return;
-    move(i, i === view.now ? 272 : 272 - (i - Math.max(view.now, -1)) * 54, 196);
-  });
-}
+const pair = v => [v, show(v)];
 function drawList() {
   $('beltList').hidden = !level.belts && !view.office;
   if (view.office) { $('beltList').textContent = 'Office job: no parcels in this level. Watch the screen and the robot\'s memory.'; return; }
@@ -314,11 +212,12 @@ function drawList() {
   }).join('');
 }
 let printed = '';
-function show_(text) { printed += text; $('out').textContent = printed; drawScreen(printed); }
+function show_(text) { printed += text; $('out').textContent = printed; Depot.screen(printed); }
 function clearDepot() { printed = ''; $('out').textContent = ''; $('memory').style.minHeight = ''; setBelt(beltsOf()[0]); drawMemory({ frames: [], boxes: {}, files: level.files || {} }); }
 
 /* Memory: every list, tuple, set or dictionary is one box. All its names are tags on that box. */
 function drawMemory(mem) {
+  Depot.memory(mem.frames.flatMap(f => f.vars.map(([name, v]) => [name, v.v])));
   const seen = {};
   const frames = mem.frames.map(f => {
     const boxes = [], byId = {};
@@ -346,8 +245,11 @@ function drawMemory(mem) {
 }
 function dropCurrent() {
   const i = view.now;
-  if (i >= 0 && view.where[i] === 'belt') { view.where[i] = 'box'; move(i, 200 + (view.box++ % 3) * 28, 268, .5); const p = $('p' + i); p.style.opacity = '.95'; Sound.play('skip'); }
+  if (i >= 0 && view.where[i] === 'belt') { view.where[i] = 'box'; Depot.skip(i, .4 * pace()); Sound.play('skip'); }
 }
+
+const pace = () => Number($('speed').value);
+let loopName = '';   // the name after "for": the parcel on the belt gets it as a tag
 
 /* ---------- Run the player's code ---------- */
 function prepare() {
@@ -402,20 +304,22 @@ function start() {
   $('result').hidden = true; clearDepot();
   $('status').textContent = 'The robot is working…';
   drawCode();
-  if (scene.getBoundingClientRect().top < 0) scene.scrollIntoView({ block: 'start' });
+  document.body.classList.add('busy');   // first the short phone layout, then the scrolling
+  if (innerWidth >= 1000) { if ($('stage').getBoundingClientRect().top < 0) scrollTo({ top: 0 }); }
+  else scrollTo({ top: scrollY + $('memory').getBoundingClientRect().top - $('stage').offsetHeight - 10, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });   // phone: the scene stays on top, the code is right under it
   return true;
 }
 const TIME = { line: 330, next: 480, act: 760, print: 380, vars: 130, belt: 420, end: 350, error: 300, loopEnd: 160, input: 700, call: 350, return: 350, caught: 500 };
 async function play(one) {
   const mine = ++token; playing = true; stopSoon = false; buttons(); if (view.office) { if (at === 0) Sound.play('keys'); } else { Sound.belt(true); $('depot').classList.add('running'); }
+  let lines = 0;
   while (script && at < script.events.length) {
-    const ev = script.events[at++];
+    const ev = script.events[at++]; if (ev.k === 'line') lines++;
     const speed = Number($('speed').value);
-    scene.classList.toggle('quick', speed < 1);
     await act(ev, speed, mine);
     if (mine !== token) return;
     const next = script.events[at];
-    if (one && next && next.k === 'line') break;
+    if (one && lines && next && next.k === 'line') break;
     if (stopSoon) break;   // Pause: the robot first finishes what it is doing
   }
   playing = stopSoon = false; buttons(); stopBelt();
@@ -427,37 +331,34 @@ function buttons() {
   $('run').textContent = stopSoon ? 'Pausing…' : playing ? 'Pause' : script ? 'Continue' : 'Run';
   $('run').disabled = stopSoon;
   $('step').disabled = playing;
+  document.body.classList.toggle('busy', Boolean(script));
 }
 async function act(ev, speed, mine) {
-  if (ev.k === 'belt') { setBelt(ev.list, ev.b); drawScreen(printed); if (ev.b) $('status').textContent = 'Now the second belt…'; }
-  if (ev.k === 'line') { drawCode(ev.n); const on = document.querySelector('.line.on'); on && ($('lines').scrollTop = on.offsetTop); }
+  if (ev.k === 'belt') { setBelt(ev.list, ev.b); Depot.screen(printed); if (ev.b) $('status').textContent = 'Now the second belt…'; }
+  if (ev.k === 'line') { drawCode(ev.n); loopName = code().split('\n')[ev.n - 1]?.match(/^\s*for\s+(\w+)\s+in\b/)?.[1] || loopName; const on = document.querySelector('.line.on'); on && ($('lines').scrollTop = on.offsetTop - 60); }
+  if (view.office && ['line', 'print', 'vars', 'call', 'return'].includes(ev.k)) Depot.type(.3 * speed);
   if (ev.mem) drawMemory(ev.mem);
-  if (ev.k === 'input') { show_(ev.prompt + ev.text + '\n'); $('status').textContent = `The customer types: ${ev.text}`; Sound.play('print'); }
+  if (ev.k === 'input') { show_(ev.prompt + ev.text + '\n'); $('status').textContent = `The customer types: ${ev.text}`; Sound.play('print'); Depot.ring(); }
   if (ev.k === 'call') $('status').textContent = `The robot goes into ${ev.name}().`;
   if (ev.k === 'return') $('status').textContent = `${ev.name}() gives back ${ev.text}.`;
   if (ev.k === 'caught') { $('status').textContent = `${ev.type}! The robot looks for a matching except.`; Sound.play('caught'); }
-  if (ev.k === 'next' && ev.onBelt) { dropCurrent(); view.now = ev.i; place(); drawList(); }
-  if (ev.k === 'loopEnd' && ev.onBelt) { dropCurrent(); view.now = -1; view.done = true; drawList(); }
+  if (ev.k === 'next' && ev.onBelt) { dropCurrent(); view.now = ev.i; Depot.next(ev.i, loopName, .45 * speed); drawList(); }
+  if (ev.k === 'loopEnd' && ev.onBelt) { dropCurrent(); view.now = -1; view.done = true; Depot.next(-1, '', .2 * speed); drawList(); }
   if (ev.k === 'print') { show_(ev.text); Sound.play('print'); }
   if (ev.k === 'act') {
     if (ev.i >= view.list.length) {   // the robot makes this parcel itself: it rolls in on the belt
-      view.list.push(ev.v); view.where.push('hand');
-      scene.insertAdjacentHTML('beforeend', `<g class="parcel" id="p${ev.i}" style="transform:translate(-40px,196px)">${parcelArt(ev.v)}</g>`);
-      $('p' + ev.i).getBoundingClientRect(); move(ev.i, 272, 196);
+      view.list.push(ev.v); view.where.push('hand'); Depot.arrive(ev.i, ...pair(ev.v), .46 * speed);
       await wait(480 * speed); if (mine !== token) return;
     }
-    mood('idle', 'lift', speed < 1 ? 'quick' : ''); move(ev.i, 372, 60); Sound.play('lift');
+    Depot.lift(ev.i, .4 * speed); Sound.play('lift');
     await wait(420 * speed); if (mine !== token) return;
-    const van = view.vans[ev.van], { x, w } = vanBox(ev.van), n = van.length, cols = w > 120 ? 3 : 2;
-    van.push(view.list[ev.i]); view.where[ev.i] = ev.van;
-    mood('idle', 'throw', speed < 1 ? 'quick' : '');
-    move(ev.i, x + 30 + (n % cols) * 38, 236 - Math.floor(n / cols) * 34, .72); drawList();
-    setTimeout(() => { if (mine === token || !playing) Sound.play('drop'); }, 300 * Math.min(1, speed));
-    if (level.limit && van.reduce((a, b) => a + (Number(b) || 0), 0) > level.limit) $('van-' + ev.van).classList.add('low');
+    view.vans[ev.van].push(view.list[ev.i]); view.where[ev.i] = ev.van;
+    Depot.load(ev.i, ev.van, .46 * speed, show(ev.v)); drawList();
+    setTimeout(() => { if (mine === token || !playing) Sound.play('drop'); }, 430 * speed);
   }
   if (ev.k === 'error') { stopBelt(); drawCode(0, ev.line); Sound.play(ev.type === 'Overheated' ? 'hot' : 'error'); mood('sad', ev.type === 'Overheated' ? 'hot' : ''); }
   await wait((TIME[ev.k] ?? 200) * speed);
-  if (ev.k === 'act' && mine === token) mood('idle');
+  if (ev.k === 'act' && mine === token) Depot.rest();
 }
 $('run').onclick = () => {
   if (Date.now() - ended < 500) return;   // a Pause that comes just after the end must not start again
@@ -496,7 +397,7 @@ function finish() {
     return report(false, done ? 'A different result' : 'Not yet', `<p>${esc(why)}</p><p>${results.length > 1 ? `Belt ${failed + 1}. ` : ''}${esc(got)}${esc(said)}</p>`);
   }
   const first = runs === 1, right = guess === true_, n = 1 + first + right, up = earn(level.id, n);
-  if (up) { $('scene').querySelectorAll('.bot').forEach(b => b.previousElementSibling.remove()); scene.querySelector('.bot').outerHTML = robotArt(allStars()); }
+  if (up) Depot.dress(allStars());
   mood('happy'); drawMap();
   report(true, 'Delivered!', `<div class="row">${starRow(n)}<ul><li>Mission complete: 1 star</li><li>${first ? 'Solved on your first run: 1 star' : 'No star for the first run this time'}</li><li>${right ? 'Prediction correct: 1 star' : `Prediction: you said ${guess}, it was ${true_}`}</li></ul></div>
     ${up ? `<p><strong>Your robot earned ${up[1]}!</strong></p>` : ''}
@@ -586,7 +487,7 @@ function remember(q, ok) {
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const pctOf = s => Math.round(s.right / s.total * 100);
-const kindName = k => k === 'exam' ? 'Final exam' : k === 'practice' ? 'Practice session' : WORLDS.find(w => w.boss.id === k)?.boss.name || k;
+const kindName = k => k === 'exam' ? 'Final exam' : k === 'practice' ? 'Practice session' : k.startsWith('practice:') ? `Practice, ${WORLDS.find(w => w.id === k.slice(9))?.name}` : WORLDS.find(w => w.boss.id === k)?.boss.name || k;
 const barRow = (name, share, text, extra = '') => `<div class="topic"><span>${esc(name)}</span><div><i style="width:${share * 100}%"></i></div><span>${text}</span>${extra}</div>`;
 const whereIs = id => { const w = WORLDS.find(x => x.levels.some(l => l.id === id)); return [w, w.levels.findIndex(l => l.id === id)]; };
 const levelButton = s => { const [w, i] = whereIs(s.level); return `<button data-go="${s.level}">Play "${esc(w.levels[i].name)}"</button>`; };
@@ -609,14 +510,54 @@ const missed = list => list.length ? `<h2>Questions to look at again (${list.len
 
 function special(name, title, text) {
   halt(); page = name; boss = null; level = null;
-  $('result').hidden = true; $('work').hidden = true; $('quiz').hidden = false; $('depot').hidden = false; $('beltList').hidden = $('memory').hidden = true;
+  $('result').hidden = true; $('work').hidden = true; $('quiz').hidden = false; $('depot').hidden = false; $('beltList').hidden = $('memory').hidden = true; wide(false);
+  $('quiz').className = 'quiz';
   $('name').textContent = title; $('mission').textContent = text; drawMap();
+}
+
+/* ---------- Home page and the page of one topic ---------- */
+const SHORT = { basics: 'Basics', flow: 'Control', data: 'Data', functions: 'Functions', files: 'Files' };
+const SIGN = { basics: '"Hi"', flow: 'for', data: '[ ]', functions: 'def', files: '.txt' };
+const ABOUT = {
+  basics: 'Print messages, ask for input and calculate.',
+  flow: 'Make decisions and repeat work with loops.',
+  data: 'Store many values in lists, sets and dictionaries.',
+  functions: 'Write your own commands and catch errors.',
+  files: 'Read and write files and use ready-made tools.'
+};
+const doneIn = w => sum(idsOf(w)) / (idsOf(w).length * 3);
+const boxes = pick => Depot.setup({ board: 'home', pick, stars: allStars(), boxes: WORLDS.map(w => [SIGN[w.id], SHORT[w.id], idsOf(w).every(id => starsOf(id))]) });
+const meter = w => `<span class="meter"><span><i style="width:${doneIn(w) * 100}%"></i></span>${sum(idsOf(w))} of ${idsOf(w).length * 3}</span>`;
+const nextWorld = () => WORLDS.find(w => idsOf(w).some(id => !starsOf(id)));
+const nameIn = (w, i) => w.levels[i]?.name || w.boss.name;
+function openHome() {
+  special('home', '', '');
+  const seen = Object.keys(save.asked).length, isNew = !allStars() && !seen, w = nextWorld(), i = w && firstOpen(w), runs = save.exam, last = save.sessions.at(-1);
+  boxes(-1); mood('idle');
+  $('quiz').className = 'quiz welcome';
+  $('quiz').innerHTML = `<h2>${isNew ? 'Teach Pip to work' : 'Welcome back'}</h2>
+    <p>${isNew ? 'Pip is a robot in a parcel depot. You finish its Python code, guess what will happen, and then watch every line at work.' : `You have ${allStars()} of ${MAX} stars and you have seen ${seen} of ${QUESTIONS.length} questions.`}</p>
+    <div class="row"><button class="main" id="next">${isNew ? 'Start the first level' : w ? `Continue: ${esc(nameIn(w, i))}` : 'Take the final exam again'}</button></div>`;
+  $('next').onclick = () => { Sound.play('tap'); go(() => { if (!w) return openExam(); world = w; open(i); }); };
+  $('cards').innerHTML = `<h2>Choose a topic</h2><div class="five">${WORLDS.map((x, n) => `<button data-w="${n}" class="card c${n}"><code>${esc(SIGN[x.id])}</code><b>${esc(x.name)}</b><span>${ABOUT[x.id]}</span>${meter(x)}</button>`).join('')}</div>
+    <div class="three">${[['practice', 'Practice session', `Mixed questions, or only one topic. ${QUESTIONS.length} questions in total.`], ['exam', 'Final exam', runs ? 'Your exam is still running. Go back to it.' : `${COUNT} questions in ${MINUTES} minutes. ${starsOf('exam')} of 3 stars.`], ['report', 'My report', last ? `Your last result was ${pctOf(last)}%. See your weak areas.` : 'See what you know well and what needs practice.']].map(([id, name, text]) => `<button data-w="${id}" class="card"><b>${name}</b><span>${text}</span></button>`).join('')}</div>`;
+}
+function openTopic(w) {
+  world = w; special('topic', '', '');
+  const n = WORLDS.indexOf(w), i = firstOpen(w), all = idsOf(w).every(id => starsOf(id));
+  boxes(n); mood('idle');
+  $('quiz').className = 'quiz welcome';
+  $('quiz').innerHTML = `<h2>${esc(w.name)}</h2><p>${ABOUT[w.id]} You have ${sum(idsOf(w))} of ${idsOf(w).length * 3} stars here.</p>
+    <div class="row"><button class="main" id="next">${all ? 'Play the first level again' : sum(idsOf(w)) ? `Continue: ${esc(nameIn(w, i))}` : 'Start the first level'}</button><button id="ask5">Practice questions</button></div>`;
+  $('next').onclick = () => { Sound.play('tap'); go(() => open(i)); };
+  $('ask5').onclick = () => { Sound.play('tap'); go(() => openPractice(w.id)); };
+  $('cards').innerHTML = `<h2>Choose a level</h2><div class="levels">${idsOf(w).map((id, k) => `<button data-i="${k}" class="card ${k === w.levels.length ? 'boss' : ''}" ${unlocked(w, k) ? '' : 'disabled title="Finish the level before this one"'}><b>${esc(w.levels[k] ? w.levels[k].idea : w.boss.name)}</b><span>${esc(w.levels[k] ? w.levels[k].name : 'The boss of this topic')}</span>${starRow(starsOf(id))}</button>`).join('')}</div>`;
 }
 
 function openReport() {
   special('report', 'My report', 'What you know well, and what needs more practice.');
-  const tried = SKILLS.filter(s => (save.skills[s.id] || []).length), weak = tried.filter(s => level_(s.id) < .8).sort((a, b) => level_(a.id) - level_(b.id)).slice(0, 3);
-  scene.innerHTML = room() + belt + robotArt(allStars()) + chartArt(); mood(tried.length ? 'happy' : 'idle');
+  const tried = SKILLS.filter(s => (save.skills[s.id] || []).length), weak = tried.filter(s => level_(s.id) < .8 && save.skills[s.id].includes(0)).sort((a, b) => level_(a.id) - level_(b.id)).slice(0, 3);
+  Depot.setup({ board: 'report', stars: allStars(), bars: TOPICS.map(t => { const a = t.skills.flatMap(s => save.skills[s.id] || []); return [SHORT[t.id] || t.name, a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0]; }) }); mood(tried.length ? 'happy' : 'idle');
   const word = s => { const n = (save.skills[s.id] || []).length, l = level_(s.id); return !n ? 'Not tried' : l < .55 ? 'Practise' : l < .8 ? 'Getting there' : 'Strong'; };
   $('quiz').innerHTML = (tried.length ? `<h2>${weak.length ? 'Focus on these next' : 'You are strong in everything you tried'}</h2>${weak.length ? `<div class="focus">${weak.map(s => `<div><strong>${esc(s.name)}</strong><p>${save.skills[s.id].reduce((x, y) => x + y, 0)} of your last ${save.skills[s.id].length} right</p>${levelButton(s)}</div>`).join('')}</div>` : ''}`
     : '<h2>No answers yet</h2><p>Play a practice session, a boss or the final exam. Then your report appears here.</p>')
@@ -624,37 +565,36 @@ function openReport() {
     + TOPICS.map(t => `<h2>${esc(t.name)}</h2>${t.skills.map(s => { const a = save.skills[s.id] || []; return barRow(s.name, a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, word(s)); }).join('')}`).join('')
     + `<p>Each bar shows your last 8 answers in this area.</p>`
     + (save.sessions.length ? `<h2>Your last sessions</h2>${save.sessions.slice(-12).reverse().map(s => barRow(`${nice(s.day)}, ${kindName(s.kind)}`, s.right / s.total, `${pctOf(s)}%`)).join('')}` : '');
-  $('toPractice').onclick = () => go(openPractice);
+  $('toPractice').onclick = () => go(() => openPractice());
 }
-const chartArt = () => `<rect x="462" y="78" width="160" height="150" rx="10" fill="#fff" stroke="#2c1a35" stroke-width="4"/><path d="M500 228l-14 54M584 228l14 54" stroke="#2c1a35" stroke-width="8"/>
-  ${[44, 66, 58, 92, 110].map((h, i) => `<rect x="${478 + i * 27}" y="${212 - h}" width="19" height="${h}" fill="${['#f4775a', '#17a3a8', '#17a3a8', '#17a3a8', '#ffd23f'][i]}" stroke="#2c1a35" stroke-width="3"/>`).join('')}`;
-
 /* ---------- Practice session ---------- */
 let practice = null;
-function openPractice() {
+function openPractice(topic = '') {
   special('practice', 'Practice session', 'Fill the van! Each right answer loads one parcel. The questions change every time, and you get more from your weak areas.');
-  practice = null; practiceScene('idle');
-  const fresh = QUESTIONS.filter(q => !save.asked[q.id]).length, last = save.sessions.findLast(s => s.kind === 'practice'), weak = SKILLS.filter(s => (save.skills[s.id] || []).length && level_(s.id) < .8).sort((a, b) => level_(a.id) - level_(b.id)).slice(0, 3);
-  $('quiz').innerHTML = `<h2>How many questions?</h2><div class="row">${[10, 20, 35].map((n, i) => `<button data-count="${n}" ${i ? '' : 'class="main"'}>${n} questions</button>`).join('')}</div>
-    <p>${fresh ? `${fresh} of ${QUESTIONS.length} questions are still new for you.` : `You have seen all ${QUESTIONS.length} questions. Now the ones you missed come back first.`} ${weak.length ? `This session will ask more about: ${weak.map(s => esc(s.name)).join('; ')}.` : ''}</p>${last ? `<p>Last practice session: ${last.right} of ${last.total} right, ${pctOf(last)}%.</p>` : ''}`;
-  $('quiz').querySelectorAll('[data-count]').forEach(b => { b.onclick = () => { save.number++; store(); practice = { list: fromAll(Number(b.dataset.count)), at: 0, results: [], picked: [] }; Sound.play('tap'); practiceScene('idle'); practicePage(); }; });
+  practice = null; practiceScene('idle'); practiceMenu(topic);
+}
+function practiceMenu(topic) {
+  const pool = QUESTIONS.filter(q => !topic || q.topic === topic), kind = topic ? 'practice:' + topic : 'practice', fresh = pool.filter(q => !save.asked[q.id]).length, last = save.sessions.findLast(s => s.kind === kind);
+  const weak = SKILLS.filter(s => (!topic || s.topic === topic) && (save.skills[s.id] || []).includes(0) && level_(s.id) < .8).sort((a, b) => level_(a.id) - level_(b.id)).slice(0, 3), counts = [10, 20, Math.min(35, pool.length)];
+  $('quiz').innerHTML = `<h2>Which topic?</h2><div class="row pickers">${[['', 'All topics'], ...WORLDS.map(w => [w.id, w.name])].map(([id, name]) => `<button data-t="${id}" aria-pressed="${id === topic}">${esc(name)}</button>`).join('')}</div>
+    <h2>How many questions?</h2><div class="row">${counts.map((n, i) => `<button data-count="${n}" ${i ? '' : 'class="main"'}>${n} questions</button>`).join('')}</div>
+    <p>${fresh ? `${fresh} of ${pool.length} questions are still new for you.` : `You have seen all ${pool.length} questions. Now the ones you missed come back first.`} ${weak.length ? `This session will ask more about: ${weak.map(s => esc(s.name)).join('; ')}.` : ''}</p>${last ? `<p>Your last session here: ${last.right} of ${last.total} right, ${pctOf(last)}%.</p>` : ''}`;
+  $('quiz').querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { Sound.play('tap'); practiceMenu(b.dataset.t); $('quiz').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); }; });
+  $('quiz').querySelectorAll('[data-count]').forEach(b => { b.onclick = () => { const n = Number(b.dataset.count); save.number++; store(); practice = { kind, topic, list: topic ? fromTopic(topic, n) : fromAll(n), at: 0, results: [], picked: [] }; Sound.play('tap'); practiceScene('idle'); practicePage(); }; });
 }
 function practiceScene(m) {
-  scene.innerHTML = room() + vanArt('van', 468, 150, 'Van') + belt + box + robotArt(allStars()); mood(m);
+  Depot.setup({ list: [], vans: { van: 'Van' }, bin: true, stars: allStars() }); mood(m);
   if (practice) waiting();
 }
 /* the next parcel rolls in on the belt */
-function waiting() {
-  scene.insertAdjacentHTML('beforeend', `<g class="parcel" id="p${practice.at}" style="transform:translate(-40px,196px)">${parcelArt(practice.at + 1)}</g>`);
-  $('p' + practice.at).getBoundingClientRect(); move(practice.at, 272, 196);
-}
+function waiting() { Depot.arrive(practice.at, practice.at + 1, String(practice.at + 1), .5); }
 function practicePage() {
   const q = practice.list[practice.at];
   $('quiz').innerHTML = `<div class="row"><strong>Question ${practice.at + 1} of ${practice.list.length}</strong><span class="far">${practice.results.filter(r => r[1]).length} in the van</span></div><h2>${esc(askOf(q))}</h2><div class="cols ${q.c ? '' : 'one'}">${codeOf(q)}<div class="answers">${mix([0, 1, 2, 3]).map(n => `<button data-a="${n}">${esc(q.a[n])}</button>`).join('')}</div></div><div id="why" aria-live="polite"></div>`;
   $('quiz').querySelector('.answers').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) practiceAnswer(b, q); };
 }
 async function practiceAnswer(b, q) {
-  const p = practice, i = p.at, ok = mark(b), n = p.results.filter(r => r[1]).length, mine = token;
+  const p = practice, i = p.at, ok = mark(b), mine = token;
   remember(q, ok); p.results.push([q, ok]); p.picked.push(Number(b.dataset.a));
   const end = i + 1 === p.list.length;
   $('why').innerHTML = `<p><strong>${ok ? 'Right! The parcel goes in the van.' : 'Not right, so this parcel stays here.'}</strong> ${esc(q.w)}</p>${outputOf(q)}<p style="margin-top:12px"><button class="main" id="on">${end ? 'See your report' : 'Next question'}</button></p>`;
@@ -662,16 +602,16 @@ async function practiceAnswer(b, q) {
   $('on').focus({ preventScroll: true });
   Sound.play(ok ? 'right' : 'wrong');
   if (ok) {
-    mood('happy', 'lift'); move(i, 372, 60); await wait(380); if (mine !== token || practice !== p) return;
-    const cols = p.list.length > 20 ? 7 : p.list.length > 10 ? 5 : 4, size = 126 / cols;
-    move(i, 480 + size / 2 + (n % cols) * size, 247 - Math.floor(n / cols) * size * .95, size / 52); Sound.play('drop'); mood('happy');
-  } else { mood('sad'); move(i, 200 + (p.results.filter(r => !r[1]).length % 4) * 18, 268, .4); }
+    Depot.lift(i, .34); await wait(360); if (mine !== token || practice !== p) return;
+    Depot.load(i, 'van', .42, '1'); await wait(420); if (mine !== token || practice !== p) return;
+    Sound.play('drop'); if (p.at === i) mood('happy');
+  } else { mood('sad'); Depot.skip(i, .45); }
 }
 function practiceEnd() {
-  const p = practice, r = endSession('practice', p.results), pct = pctOf(r.now); practice = null; drawMap();
+  const p = practice, r = endSession(p.kind, p.results), pct = pctOf(r.now); practice = null; drawMap();
   mood(pct >= 60 ? 'happy' : 'idle'); Sound.play(pct >= 60 ? 'big' : 'win');
   $('quiz').innerHTML = r.html + missed(p.results.map(([q, ok], i) => [q, ok ? 0 : p.picked[i]]).filter(x => x[1] !== 0));
-  panel(pct >= 60, `${r.now.right} of ${r.now.total} parcels in the van`, `<p><strong>${pct}% right.</strong> ${r.then}</p>`, [['Start another session', () => go(openPractice)], ['See my full report', () => go(openReport)]]);
+  panel(pct >= 60, `${r.now.right} of ${r.now.total} parcels in the van`, `<p><strong>${pct}% right.</strong> ${r.then}</p>`, [['Start another session', () => go(() => openPractice(p.topic))], ['See my full report', () => go(openReport)]]);
 }
 /* colours the answers and says if the chosen one is right */
 function mark(b) {
@@ -691,7 +631,7 @@ function openBoss() {
   $('beltList').textContent = 'Read the code like the robot does: one line at a time.';
   drawMap(); drawBoss('idle'); question();
 }
-function drawBoss(...m) { scene.innerHTML = room() + belt + robotArt(allStars()) + (boss.health ? jamArt(boss.who, boss.health) : vanArt('v', 468, 150, 'Free!')); mood(...m); }
+function drawBoss(...m) { Depot.setup(boss.health ? { boss: boss.who, health: boss.health, stars: allStars() } : { free: true, stars: allStars() }); mood(...m); }
 function question() {
   const i = boss.queue[0], q = boss.all[i];
   $('quiz').innerHTML = `<h2>${esc(askOf(q))}</h2><div class="cols ${q.c ? '' : 'one'}">${codeOf(q)}<div class="answers">${mix([0, 1, 2, 3]).map(n => `<button data-a="${n}">${esc(q.a[n])}</button>`).join('')}</div></div><div id="why" aria-live="polite"></div>`;
@@ -711,7 +651,7 @@ function won() {
   const all = boss.all.length, r = endSession(boss.who.id, boss.results), first = r.now.right, n = first === all ? 3 : first >= all * .6 ? 2 : 1, up = earn(boss.who.id, n), w = WORLDS.indexOf(world), next = WORLDS[w + 1];
   drawMap(); drawBoss('happy'); Sound.play('big'); $('quiz').innerHTML = r.html;
   panel(true, `${esc(boss.who.name)} is beaten!`, `<div class="row">${starRow(n)}<p>${first} of ${all} questions right on the first try. ${r.then}</p></div>${up ? `<p><strong>Your robot earned ${up[1]}!</strong></p>` : ''}<p>${allStars() === MAX ? 'You have every star in the game.' : `The next world is ${next ? `"${esc(next.name)}"` : 'the final exam'}.`}</p>`,
-    [[next ? `Go to ${next.name}` : 'Go to the final exam', () => go(() => { if (next) { world = next; open(firstOpen(next)); } else openExam(); })], ['Fight again with other questions', () => go(() => { $('result').hidden = true; openBoss(); })]]);
+    [[next ? `Go to ${next.name}` : 'Go to the final exam', () => go(() => { if (next) openTopic(next); else openExam(); })], ['Fight again with other questions', () => go(() => { $('result').hidden = true; openBoss(); })]]);
 }
 
 /* ---------- Final exam ---------- */
@@ -732,11 +672,11 @@ function openExam() {
   };
 }
 function examScene(m) {
-  scene.innerHTML = room() + belt + robotArt(allStars()) + `<path d="M470 84h112l28 28v152H470z" fill="#fff" stroke="#2c1a35" stroke-width="4"/><path d="M582 84v28h28z" fill="#ffe0c2" stroke="#2c1a35" stroke-width="3"/><text x="538" y="142" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="30" fill="#2c1a35">EXAM</text>${[168, 192, 216, 240].map((y, i) => `<circle cx="492" cy="${y}" r="7" fill="${i % 2 ? '#fff' : '#0f7f86'}" stroke="#2c1a35" stroke-width="3"/><path d="M510 ${y}h${i % 2 ? 60 : 78}" stroke="#d9c3e4" stroke-width="7" stroke-linecap="round"/>`).join('')}`;
+  Depot.setup({ board: 'exam', stars: allStars() });
   mood(m);
 }
 function examPage() {
-  $('depot').hidden = true;
+  $('depot').hidden = true; wide(true);
   const x = save.exam, q = Q[x.order[examAt]], left = x.picked.filter(p => p === null).length;
   $('quiz').innerHTML = `<div class="row"><strong>Question ${examAt + 1} of ${COUNT}</strong><span id="clock" class="far" role="timer"></span></div>
     <h2>${esc(askOf(q))}</h2><div class="cols ${q.c ? '' : 'one'}">${codeOf(q)}<div class="answers">${x.mixed[examAt].map(n => `<button data-a="${n}" aria-pressed="${x.picked[examAt] === n}">${esc(q.a[n])}</button>`).join('')}</div></div>
@@ -773,18 +713,26 @@ function examEnd(late) {
   special('exam', 'Final exam', pass ? 'You passed!' : 'Not passed this time. Practise your weak areas and try again.');
   examScene(pass ? 'happy' : 'sad'); Sound.play(pass ? 'big' : 'wrong');
   $('quiz').innerHTML = `<h2>Your result by topic</h2>${TOPICS.map(t => { const a = results.filter(y => y[0].topic === t.id), o = a.filter(y => y[1]).length; return barRow(t.name, o / a.length, `${o} of ${a.length}`); }).join('')}${r.html}${missed(results.map(([q], i) => [q, x.picked[i]]).filter(y => y[1] !== 0))}`;
-  panel(pass, pass ? 'Passed!' : 'Not passed yet', `<div class="row">${n ? starRow(n) : ''}<p><strong>${right} of ${COUNT} right, ${pct}%.</strong> ${late ? 'The time was over. ' : ''}You need ${PASS}% to pass. ${r.then}</p></div>${up ? `<p><strong>Your robot earned ${up[1]}!</strong></p>` : ''}`, [['Practise my weak areas', () => go(openPractice)], ['Take a new exam', () => go(openExam)]]);
+  panel(pass, pass ? 'Passed!' : 'Not passed yet', `<div class="row">${n ? starRow(n) : ''}<p><strong>${right} of ${COUNT} right, ${pct}%.</strong> ${late ? 'The time was over. ' : ''}You need ${PASS}% to pass. ${r.then}</p></div>${up ? `<p><strong>Your robot earned ${up[1]}!</strong></p>` : ''}`, [['Practise my weak areas', () => go(() => openPractice())], ['Take a new exam', () => go(openExam)]]);
 }
 
 let sure = false;
 $('wipe').onclick = () => {
   if (!sure) { sure = true; $('wipe').textContent = 'Press again to delete all stars, scores and code'; setTimeout(() => { sure = false; $('wipe').textContent = 'Delete my progress'; }, 4000); return; }
   sure = false; $('wipe').textContent = 'Delete my progress';
-  save = { ...empty(), sound: save.sound, theme: save.theme }; store(); world = WORLDS[0]; go(() => open(0));
+  save = { ...empty(), sound: save.sound, theme: save.theme }; store(); world = WORLDS[0]; go(openHome);
 };
 
-/* Start in the first world that is not finished */
+/* Start on the home page */
+const begin = () => {
+try { Depot.init(scene); } catch (e) {   // no 3D graphics here: the code, the memory and all questions still work
+  console.warn(e); for (const k of Object.keys(Depot)) if (typeof Depot[k] === 'function') Depot[k] = () => {};
+  $('stage').innerHTML = '<p>Your browser cannot show the 3D depot right now. You can still play: watch the code, the memory and the belt list.</p>'; $('stage').classList.add('flat');
+}
 Sound.on = save.sound; paintPage();
-world = WORLDS.find(w => idsOf(w).some(id => !starsOf(id))) || WORLDS[0];
-open(firstOpen(world));
+world = nextWorld() || WORLDS[0];
+openHome(); $('load').remove(); window.READY = 1;
+};
+/* the letters on parcels and signs need the fonts first */
+Promise.race([Promise.all(['400 20px "Lilita One"', '700 20px "JetBrains Mono"', '700 20px Nunito'].map(f => document.fonts.load(f))), wait(2500)]).then(begin, begin);
 }
